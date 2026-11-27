@@ -13,11 +13,18 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
     alias: {
       '@shared': path.resolve(rootDir, '../shared'),
+      react: path.resolve(rootDir, 'node_modules/react'),
+      'react-dom': path.resolve(rootDir, 'node_modules/react-dom'),
+      'react/jsx-runtime': path.resolve(rootDir, 'node_modules/react/jsx-runtime.js'),
+      'react/jsx-dev-runtime': path.resolve(rootDir, 'node_modules/react/jsx-dev-runtime.js'),
     },
   },
   server: {
     host: true,
     port: 5173,
+    fs: {
+      allow: [rootDir, path.resolve(rootDir, '../shared')],
+    },
   },
   build: {
     // Charts are only used by the dashboard, and the React runtime rarely changes —
