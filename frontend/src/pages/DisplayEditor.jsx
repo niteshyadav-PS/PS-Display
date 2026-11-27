@@ -1607,15 +1607,7 @@ export default function DisplayEditor() {
                       onPointerDown={(e) => startDrag(e, w)}
                       onContextMenu={(e) => openContextMenu(e, w)}
                       className={`absolute select-none overflow-visible text-left ${
-                        isSelected
-                          ? 'z-20 ring-2 ring-brand'
-                          : w.type === 'clock' ||
-                              w.type === 'quotes' ||
-                              w.type === 'image' ||
-                              w.type === 'heading' ||
-                              w.type === 'text'
-                            ? 'z-10'
-                            : 'z-10 ring-1 ring-black/10'
+                        isSelected ? 'z-20 ring-2 ring-inset ring-brand' : 'z-10'
                       }`}
                       style={{
                         left: w.x,
@@ -1627,11 +1619,9 @@ export default function DisplayEditor() {
                         touchAction: 'none',
                         opacity: Number.isFinite(opacity) ? opacity : 1,
                         borderRadius: Number.isFinite(cornerRadius) ? cornerRadius : 14,
-                        boxShadow: shadowOff
-                          ? 'none'
-                          : w.type === 'heading' || w.type === 'text' || w.type === 'clock' || w.type === 'quotes' || w.type === 'image'
-                            ? undefined
-                            : '0 12px 32px rgba(15,23,42,0.18)',
+                        // Shadow comes from WidgetPreview / player card styles so editor
+                        // and publish keep the same gap between neighboring widgets.
+                        boxShadow: 'none',
                       }}
                     >
                       <div

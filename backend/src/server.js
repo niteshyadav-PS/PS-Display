@@ -43,6 +43,17 @@ app.use(compression())
 
 const allowedOrigins = new Set(config.corsOrigins)
 
+/** Always allow local Vite apps (editor :5173, player :5174), even when .env is production. */
+function isLocalhostOrigin(origin) {
+  try {
+    const { hostname, protocol } = new URL(origin)
+    if (protocol !== 'http:' && protocol !== 'https:') return false
+    return hostname === 'localhost' || hostname === '127.0.0.1'
+  } catch {
+    return false
+  }
+}
+
 /** Allow LAN origins (TV / phone) during local development without editing .env for every IP. */
 function isPrivateLanOrigin(origin) {
   if (config.isProd) return false
@@ -70,6 +81,7 @@ app.use(
       if (!origin) return callback(null, true)
       const normalized = origin.replace(/\/$/, '')
       if (!config.isProd) return callback(null, true)
+      if (isLocalhostOrigin(normalized)) return callback(null, true)
       if (!allowedOrigins.size || allowedOrigins.has(normalized) || isPrivateLanOrigin(normalized)) {
         return callback(null, true)
       }

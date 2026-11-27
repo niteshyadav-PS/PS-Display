@@ -1,0 +1,439 @@
+/* Single stylesheet for editor preview + live player widgets. */
+.ps-surface {
+  --brand: #8bc53f;
+  --brand-deep: #6aad2e;
+  --ink: #0f172a;
+  --card-radius: 14px;
+  --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --card-shadow-dark: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  width: 100%;
+  height: 100%;
+  font-family: Outfit, system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+.ps-surface *,
+.ps-surface *::before,
+.ps-surface *::after {
+  box-sizing: border-box;
+}
+
+.ps-surface .widget {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+
+.ps-surface .widget.accent {
+  box-shadow: var(--card-shadow-dark);
+}
+
+.ps-surface .widget.accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--brand), var(--brand-deep));
+  opacity: 0.95;
+}
+
+.ps-surface .widget.accent.light-page,
+.ps-surface .widget.accent.dark-page {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(139, 197, 63, 0.12), transparent 45%),
+    linear-gradient(155deg, #121826 0%, #1a2332 100%);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ps-surface .widget.accent.light-page {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(139, 197, 63, 0.14), transparent 45%),
+    linear-gradient(155deg, #0f172a 0%, #162032 48%, #1a2332 100%);
+  border-color: rgba(139, 197, 63, 0.16);
+}
+
+.ps-surface .widget.content {
+  box-shadow: var(--card-shadow);
+}
+
+.ps-surface .widget.content.light-page {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+  color: var(--ink);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.ps-surface .widget.content.dark-page {
+  background: linear-gradient(180deg, #1a2332 0%, #141b27 100%);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ps-surface .widget.content h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ps-surface .widget.content.light-page strong,
+.ps-surface .widget.content.dark-page strong {
+  color: var(--brand);
+}
+
+.ps-surface .widget.clear {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.ps-surface .widget.clear.light-page {
+  color: var(--ink);
+}
+
+.ps-surface .widget.clear.dark-page {
+  color: #f8fafc;
+}
+
+.ps-surface .widget.clear.clock {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ps-surface .widget.clear.clock .clock-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: max-content;
+  max-width: none;
+  gap: 4px;
+  padding: 8px;
+}
+
+.ps-surface .widget.clear.clock .greeting {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.ps-surface .widget.clear.clock .time {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+
+.ps-surface .widget.clear.clock .date-line {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0.55;
+}
+
+.ps-surface .widget.calendar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ps-surface .widget.calendar li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ps-surface .widget.content.light-page.calendar li {
+  border-bottom-color: rgba(15, 23, 42, 0.06);
+}
+
+.ps-surface .widget.calendar li:first-child {
+  padding-top: 0;
+}
+
+.ps-surface .widget.calendar li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ps-surface .widget.calendar li strong {
+  flex-shrink: 0;
+  min-width: 3.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-surface .widget.calendar li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ps-surface .widget.kpi {
+  display: grid;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  padding: 12px 16px 12px 20px;
+  overflow: hidden;
+}
+
+.ps-surface .kpi-title {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding-right: 10px;
+  overflow-wrap: break-word;
+}
+
+.ps-surface .widget.kpi .metric {
+  min-width: 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ps-surface .widget.kpi .metric.with-rule {
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.ps-surface .widget.kpi .metric span {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.ps-surface .widget.kpi .metric b {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.ps-surface .widget.heading-widget,
+.ps-surface .widget.text-widget {
+  display: block;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.ps-surface .widget.heading-widget h2 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ps-surface .widget.text-widget p {
+  margin: 0;
+  line-height: 1.35;
+  opacity: 0.92;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ps-surface .widget.notes {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 40%),
+    linear-gradient(155deg, #fff9eb 0%, #fff3d6 100%);
+  color: #5c4813;
+  border: 1px solid rgba(212, 163, 60, 0.35);
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(180, 120, 20, 0.12);
+}
+
+.ps-surface .widget.notes .notes-title {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 163, 60, 0.3);
+  color: #8a6a14;
+}
+
+.ps-surface .widget.notes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-surface .widget.notes li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ps-surface .widget.notes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4a33c;
+}
+
+.ps-surface .widget.news {
+  padding: 16px 16px 16px 20px;
+}
+
+.ps-surface .widget.news .news-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ps-surface .widget.news .news-head strong {
+  color: var(--brand);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 750;
+}
+
+.ps-surface .widget.news .news-head span {
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(139, 197, 63, 0.15);
+  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(139, 197, 63, 0.25);
+}
+
+.ps-surface .widget.news ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ps-surface .widget.news li {
+  border-left: 2px solid rgba(139, 197, 63, 0.85);
+  padding-left: 12px;
+}
+
+.ps-surface .widget.news .news-line {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ps-surface .widget.quote {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+
+.ps-surface .widget.quote .quote-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  text-align: center;
+  gap: 6px;
+  padding: 4px;
+}
+
+.ps-surface .widget.quote p {
+  margin: 0;
+  font-family: Fraunces, Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  white-space: pre;
+}
+
+.ps-surface .widget.quote cite {
+  font-style: normal;
+  font-family: Outfit, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ps-surface .widget.media {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.ps-surface .widget.media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.ps-surface .muted.small {
+  font-size: 12px;
+  opacity: 0.75;
+}

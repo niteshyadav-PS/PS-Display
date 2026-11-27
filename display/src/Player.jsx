@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import WidgetSurface, { isLightBackground } from '@shared/widget-surface/WidgetSurface.jsx'
 import { isScheduleActive } from './lib/schedule'
 import { readCache, writeCache, writePairedKey } from './lib/cache'
 import { resolveApiUrl } from './lib/apiUrl'
@@ -101,30 +102,6 @@ function resolveWebEmbedUrl(url) {
   if (next.includes('/api/web/embed?')) return next
   if (shouldEmbedDirect(next)) return next
   return `${API_URL}/web/embed?url=${encodeURIComponent(next)}`
-}
-
-function parseHex(color) {
-  if (!color || typeof color !== 'string') return null
-  const raw = color.trim().replace('#', '')
-  if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(raw)) return null
-  const hex =
-    raw.length === 3
-      ? raw
-          .split('')
-          .map((c) => c + c)
-          .join('')
-      : raw
-  return {
-    r: parseInt(hex.slice(0, 2), 16),
-    g: parseInt(hex.slice(2, 4), 16),
-    b: parseInt(hex.slice(4, 6), 16),
-  }
-}
-
-function isLightBackground(color) {
-  const rgb = parseHex(color)
-  if (!rgb) return true
-  return (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000 > 155
 }
 
 function useStageScale(orientation = 'Landscape') {
@@ -238,195 +215,37 @@ function WeatherWidget({ props, className }) {
   )
 }
 
-function faceSize(inner) {
-  return {
-    w: Math.ceil(inner.scrollWidth) + 4,
-    h: Math.ceil(inner.scrollHeight) + 4,
-  }
-}
-
-function useContainScale() {
-  const outerRef = useRef(null)
-  const innerRef = useRef(null)
-  const [scale, setScale] = useState(1)
-
-  useLayoutEffect(() => {
-    const outer = outerRef.current
-    const inner = innerRef.current
-    if (!outer || !inner) return undefined
-    const fit = () => {
-      const boxW = outer.clientWidth
-      const boxH = outer.clientHeight
-      const contentW = inner.scrollWidth
-      const contentH = inner.scrollHeight
-      if (!boxW || !boxH || !contentW || !contentH) return
-      const next = Math.min(1, boxW / contentW, boxH / contentH)
-      setScale((prev) => (Math.abs(prev - next) < 0.005 ? prev : next))
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(outer)
-    observer.observe(inner)
-    return () => observer.disconnect()
-  })
-
-  return { outerRef, innerRef, scale }
-}
-
-function Contain({ children, innerClassName = '', innerStyle }) {
-  const { outerRef, innerRef, scale } = useContainScale()
-  return (
-    <div ref={outerRef} className="contain-frame">
-      <div
-        ref={innerRef}
-        className={innerClassName}
-        style={{
-          width: '100%',
-          height: 'auto',
-          minHeight: '100%',
-          overflow: 'visible',
-          boxSizing: 'border-box',
-          transform: scale < 0.999 ? `scale(${scale})` : undefined,
-          transformOrigin: 'top left',
-          ...innerStyle,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function fitFace(outer, inner, setStretch) {
-  const natural = faceSize(inner)
-  const boxW = outer.clientWidth
-  const boxH = outer.clientHeight
-  if (!natural.w || !natural.h || !boxW || !boxH) return
-  const x = boxW / natural.w
-  const y = boxH / natural.h
-  setStretch((prev) =>
-    Math.abs(prev.x - x) < 0.01 && Math.abs(prev.y - y) < 0.01 ? prev : { x, y }
-  )
-}
-
-function ClockWidget({ clearClass, now }) {
-  const outerRef = useRef(null)
-  const innerRef = useRef(null)
-  const [stretch, setStretch] = useState({ x: 1, y: 1 })
-  const hour = now.getHours()
-  const greeting = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
-  const dateLabel = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })
-
-  useLayoutEffect(() => {
-    const outer = outerRef.current
-    const inner = innerRef.current
-    if (!outer || !inner) return undefined
-    const fit = () => fitFace(outer, inner, setStretch)
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(outer)
-    return () => observer.disconnect()
-  }, [greeting, dateLabel])
-
-  return (
-    <div ref={outerRef} className={`${clearClass} clock`}>
-      <div
-        ref={innerRef}
-        className="clock-face"
-        style={{ transform: `scale(${stretch.x}, ${stretch.y})`, transformOrigin: 'top left' }}
-      >
-        <div className="greeting">Good {greeting}</div>
-        <div className="time">{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-        <div className="date-line">{dateLabel}</div>
-      </div>
-    </div>
-  )
-}
-
-function QuoteWidget({ clearClass, props }) {
-  const outerRef = useRef(null)
-  const innerRef = useRef(null)
-  const [stretch, setStretch] = useState({ x: 1, y: 1 })
-  const quote = props.body || props.quote || ''
-  const byline = [props.author || props.title || '', props.role || ''].filter(Boolean).join(' · ')
-
-  useLayoutEffect(() => {
-    const outer = outerRef.current
-    const inner = innerRef.current
-    if (!outer || !inner) return undefined
-    const fit = () => fitFace(outer, inner, setStretch)
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(outer)
-    return () => observer.disconnect()
-  }, [quote, byline])
-
-  return (
-    <div ref={outerRef} className={`${clearClass} quote`}>
-      <div
-        ref={innerRef}
-        className="quote-face"
-        style={{ transform: `scale(${stretch.x}, ${stretch.y})`, transformOrigin: 'top left' }}
-      >
-        <p>{quote}</p>
-        {byline ? <cite>— {byline}</cite> : null}
-      </div>
-    </div>
-  )
-}
+const SHARED_TYPES = new Set([
+  'clock',
+  'calendar',
+  'dashboard',
+  'heading',
+  'text',
+  'notes',
+  'news',
+  'quotes',
+  'image',
+])
 
 function Widget({ widget, pageBackground = '#ffffff', now }) {
   const { type, props = {} } = widget
   const pageLight = isLightBackground(pageBackground)
   const accentClass = pageLight ? 'widget accent light-page' : 'widget accent dark-page'
   const contentClass = pageLight ? 'widget content light-page' : 'widget content dark-page'
-  const clearClass = pageLight ? 'widget clear light-page' : 'widget clear dark-page'
 
-  if (type === 'clock') {
-    return <ClockWidget clearClass={clearClass} now={now} />
+  if (SHARED_TYPES.has(type)) {
+    return (
+      <WidgetSurface
+        widget={widget}
+        pageBackground={pageBackground}
+        now={now}
+        resolveMediaUrl={resolveMediaUrl}
+      />
+    )
   }
 
   if (type === 'weather') {
-    return (
-      <Contain>
-        <WeatherWidget props={props} className={accentClass} />
-      </Contain>
-    )
-  }
-
-  if (type === 'calendar') {
-    const items = Array.isArray(props.items) ? props.items : []
-    return (
-      <Contain innerClassName={`${contentClass} calendar`}>
-        <h3>{props.title || "Today's Schedule"}</h3>
-        <ul>
-          {items.map((item, i) => (
-            <li key={`${item.time}-${i}`} style={item.color ? { borderLeft: `3px solid ${item.color}`, paddingLeft: 8 } : undefined}>
-              <strong style={item.color ? { color: item.color } : undefined}>{item.time}</strong>
-              <span>{item.label}</span>
-            </li>
-          ))}
-        </ul>
-      </Contain>
-    )
-  }
-
-  if (type === 'dashboard') {
-    const metrics = Array.isArray(props.metrics) ? props.metrics : []
-    return (
-      <Contain innerClassName={`${accentClass} kpi`}>
-        <strong className="kpi-title">{props.title || 'Company KPIs'}</strong>
-        <div className="metrics">
-          {metrics.map((m, i) => (
-            <div key={m.label} className="metric">
-              {i > 0 ? <span className="metric-rule" aria-hidden /> : null}
-              <span>{m.label}</span>
-              <b>{m.value}</b>
-            </div>
-          ))}
-        </div>
-      </Contain>
-    )
+    return <WeatherWidget props={props} className={accentClass} />
   }
 
   if (type === 'web' && props.url) {
@@ -454,18 +273,6 @@ function Widget({ widget, pageBackground = '#ffffff', now }) {
     )
   }
 
-  if (type === 'image' && (props.src || props.url)) {
-    return (
-      <div className="widget media clear">
-        <img
-          src={resolveMediaUrl(props.src || props.url)}
-          alt={props.title || 'Image'}
-          style={{ objectFit: props.fit || 'cover' }}
-        />
-      </div>
-    )
-  }
-
   if (type === 'video' && (props.src || props.url)) {
     const loop = props.loop !== false && props.playback !== 'once'
     return (
@@ -482,105 +289,13 @@ function Widget({ widget, pageBackground = '#ffffff', now }) {
     return <PdfViewer rawUrl={props.src || props.url} title={props.title || 'PDF'} />
   }
 
-  if (type === 'image' || type === 'video' || type === 'pdf') {
+  if (type === 'video' || type === 'pdf') {
     return (
       <div className={contentClass}>
         <h3>{props.title || type}</h3>
         <p>Select media in the editor</p>
       </div>
     )
-  }
-
-  if (type === 'heading') {
-    const fontSize = Math.min(32, Math.max(8, Number(props.fontSize) || 32))
-    const bold = props.bold !== false
-    const align = props.align === 'center' || props.align === 'right' ? props.align : 'left'
-    return (
-      <Contain innerClassName={`${clearClass} heading-widget`} innerStyle={{ textAlign: align }}>
-        <h2
-          style={{
-            fontSize,
-            fontWeight: bold ? 800 : 500,
-            lineHeight: 1.15,
-            letterSpacing: '-0.025em',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-          }}
-        >
-          {props.text || props.title || ''}
-        </h2>
-      </Contain>
-    )
-  }
-
-  if (type === 'text') {
-    const body = props.body || props.text || ''
-    const legacyTitle = !body && props.title ? props.title : ''
-    const fontSize = Math.min(32, Math.max(8, Number(props.fontSize) || 16))
-    const bold = Boolean(props.bold)
-    const align = props.align === 'center' || props.align === 'right' ? props.align : 'left'
-    return (
-      <Contain innerClassName={`${clearClass} text-widget`} innerStyle={{ textAlign: align }}>
-        {legacyTitle ? <h3>{legacyTitle}</h3> : null}
-        <p
-          style={{
-            fontSize,
-            fontWeight: bold ? 700 : 400,
-            lineHeight: 1.2,
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-          }}
-        >
-          {body}
-        </p>
-      </Contain>
-    )
-  }
-
-  if (type === 'notes') {
-    const items = Array.isArray(props.items)
-      ? props.items
-      : props.body
-        ? [{ text: props.body }]
-        : []
-    return (
-      <Contain innerClassName="widget notes">
-        <div className="notes-title">{props.title || 'Notes'}</div>
-        <ul>
-          {items.map((item, i) => (
-            <li key={i}>{typeof item === 'string' ? item : item.text || item.label}</li>
-          ))}
-        </ul>
-      </Contain>
-    )
-  }
-
-  if (type === 'news') {
-    const items = Array.isArray(props.items)
-      ? props.items
-      : props.body
-        ? [{ headline: props.body }]
-        : []
-    return (
-      <Contain innerClassName={`${accentClass} news`}>
-        <div className="news-head">
-          <strong>{props.title || 'Headlines'}</strong>
-          <span>NEWS</span>
-        </div>
-        <ul>
-          {items.map((item, i) => (
-            <li key={i}>
-              <div className="news-line">{item.headline || item.label || item.text}</div>
-              {item.source ? <div className="muted small">{item.source}</div> : null}
-            </li>
-          ))}
-        </ul>
-      </Contain>
-    )
-  }
-
-  if (type === 'quotes') {
-    return <QuoteWidget clearClass={clearClass} props={props} />
   }
 
   return (
@@ -925,8 +640,8 @@ export default function Player() {
                 height: w.h,
                 zIndex: 10 + layerIndex,
                 opacity: Number.isFinite(opacity) ? opacity : 1,
-                borderRadius: Number.isFinite(cornerRadius) ? cornerRadius : undefined,
-                boxShadow: shadowOff ? 'none' : undefined,
+                borderRadius: Number.isFinite(cornerRadius) ? cornerRadius : 14,
+                boxShadow: 'none',
                 overflow: w.type === 'heading' || w.type === 'text' ? 'visible' : 'hidden',
                 transform: w.props?.flipH ? 'scaleX(-1)' : undefined,
                 filter: w.props?.blur ? `blur(${Number(w.props.blur) || 0}px)` : undefined,

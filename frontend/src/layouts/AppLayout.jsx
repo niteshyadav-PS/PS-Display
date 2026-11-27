@@ -478,8 +478,7 @@ export default function AppLayout() {
         </header>
 
         <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f3f4f6] p-3 sm:p-5 lg:p-6">
-          {/* Keyed so each route re-runs the enter animation; direction comes from
-              the data-nav-dir attribute that BackButton / goBack set on <html>. */}
+        
           <div key={location.pathname} className="page-transition">
             <Outlet />
           </div>
